@@ -1,0 +1,5 @@
+{% set form = hookable_metadata.context.form %}
+
+{{ form_row(form.shippingSlotConfigs, {
+    help: 'monsieurbiz_shipping_slot.ui.use_shipping_slot_configuration',
+}) }}

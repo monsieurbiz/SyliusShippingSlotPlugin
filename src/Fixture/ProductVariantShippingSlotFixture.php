@@ -56,7 +56,6 @@ final class ProductVariantShippingSlotFixture extends AbstractFixture implements
 
     protected function configureOptionsNode(ArrayNodeDefinition $optionsNode): void
     {
-        /** @phpstan-ignore-next-line */
         $optionsNode
             ->children()
                 ->arrayNode('product_variants')

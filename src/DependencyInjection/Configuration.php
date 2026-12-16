@@ -32,7 +32,6 @@ final class Configuration implements ConfigurationInterface
 
     private function addSlotConfig(ArrayNodeDefinition $rootNode): void
     {
-        /** @phpstan-ignore-next-line */
         $rootNode
             ->children()
             ->arrayNode('expiration')

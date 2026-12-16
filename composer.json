@@ -6,9 +6,9 @@
     "license": "MIT",
     "require": {
         "gedmo/doctrine-extensions": "^2.4.12 || ^3.0",
-        "php": "^8.1",
-        "simshaun/recurr": "^4.0",
-        "sylius/sylius": ">=1.12 <2.0"
+        "php": "^8.3",
+        "simshaun/recurr": "^5.0",
+        "sylius/sylius": "~2.3.0"
     },
     "require-dev": {
         "friendsofphp/php-cs-fixer": "^3.16",

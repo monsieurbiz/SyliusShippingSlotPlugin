@@ -1,0 +1,216 @@
+sylius_grid:
+    grids:
+        monsieurbiz_shipping_slot_slot:
+            driver:
+                options:
+                    class: '%monsieurbiz_shipping_slot.model.slot.class%'
+            sorting:
+                timestamp: asc
+            fields:
+                orderNumber:
+                    type: twig
+                    label: sylius.ui.order
+                    path: shipment.order
+                    options:
+                        template: "@MonsieurBizSyliusShippingSlotPlugin/Admin/Grid/Field/order_number.html.twig"
+                shippingMethod:
+                    type: twig
+                    label: sylius.ui.shipping_method
+                    path: shipment.method
+                    options:
+                        template: "@MonsieurBizSyliusShippingSlotPlugin/Admin/Grid/Field/shipping_method.html.twig"
+                slotType:
+                    type: twig
+                    label: monsieurbiz_shipping_slot.ui.slot_type
+                    path: shippingSlotConfig
+                    options:
+                        template: "@MonsieurBizSyliusShippingSlotPlugin/Admin/Grid/Field/slot_type.html.twig"
+                channel:
+                    type: twig
+                    label: sylius.ui.channel
+                    path: shipment.order.channel
+                    options:
+                        template: "@SyliusAdmin/shared/grid/field/channel.html.twig"
+                customer:
+                    type: twig
+                    label: sylius.ui.customer
+                    path: shipment.order.customer
+                    options:
+                        template: "@MonsieurBizSyliusShippingSlotPlugin/Admin/Grid/Field/customer.html.twig"
+                timestamp:
+                    type: twig
+                    label: monsieurbiz_shipping_slot.ui.slot_range
+                    path: .
+                    sortable: timestamp
+                    options:
+                        template: "@MonsieurBizSyliusShippingSlotPlugin/Admin/Grid/Field/slot_range.html.twig"
+                        vars:
+                            dateFormat: d-m-Y
+                            timeFormat: H:i
+                orderState:
+                    type: twig
+                    label: sylius.ui.order_state
+                    path: shipment.order.state
+                    sortable: ~
+                    options:
+                        template: "@SyliusAdmin/order/grid/field/order_state.html.twig"
+                paymentState:
+                    type: twig
+                    label: sylius.ui.payment_state
+                    path: shipment.order.paymentState
+                    sortable: ~
+                    options:
+                        template: "@SyliusAdmin/order/grid/field/payment_state.html.twig"
+                shippingState:
+                    type: twig
+                    label: sylius.ui.shipping_state
+                    path: shipment.order.shippingState
+                    sortable: ~
+                    options:
+                        template: "@SyliusAdmin/order/grid/field/shipping_state.html.twig"
+            filters:
+                orderNumber:
+                    type: string
+                    label: sylius.ui.order
+                    options:
+                        fields: [shipment.order.number]
+                shippingMethod:
+                    type: entity
+                    label: sylius.ui.shipping_method
+                    options:
+                        fields: [shipment.method]
+                    form_options:
+                        class: "%sylius.model.shipping_method.class%"
+                slotType:
+                    type: entity
+                    label: monsieurbiz_shipping_slot.ui.slot_type
+                    options:
+                        fields: [shippingSlotConfig]
+                    form_options:
+                        class: "%monsieurbiz_shipping_slot.model.shipping_slot_config.class%"
+                channel:
+                    type: entity
+                    label: sylius.ui.channel
+                    options:
+                        fields: [shipment.order.channel]
+                    form_options:
+                        class: "%sylius.model.channel.class%"
+                customer:
+                    type: string
+                    label: sylius.ui.customer
+                    options:
+                        fields: [shipment.order.customer.email, shipment.order.customer.firstName, shipment.order.customer.lastName]
+                date:
+                    type: date
+                    label: sylius.ui.date
+                    options:
+                        field: timestamp
+                        inclusive_to: true
+                orderState:
+                    type: select
+                    label: sylius.ui.order_state
+                    options:
+                        field: shipment.order.state
+                    form_options:
+                        choices:
+                            sylius.ui.cart: cart
+                            sylius.ui.new: new
+                            sylius.ui.cancelled: cancelled
+                            sylius.ui.fulfilled: fulfilled
+                paymentState:
+                    type: select
+                    label: sylius.ui.payment_state
+                    options:
+                        field: shipment.order.paymentState
+                    form_options:
+                        choices:
+                            sylius.ui.cart: cart
+                            sylius.ui.awaiting_payment: awaiting_payment
+                            sylius.ui.partially_authorized: partially_authorized
+                            sylius.ui.authorized: authorized
+                            sylius.ui.partially_paid: partially_paid
+                            sylius.ui.cancelled: cancelled
+                            sylius.ui.paid: paid
+                            sylius.ui.partially_refunded: partially_refunded
+                            sylius.ui.refunded: refunded
+                shippingState:
+                    type: select
+                    label: sylius.ui.shipping_state
+                    options:
+                        field: shipment.order.shippingState
+                    form_options:
+                        choices:
+                            sylius.ui.cart: cart
+                            sylius.ui.ready: ready
+                            sylius.ui.cancelled: cancelled
+                            sylius.ui.partially_shipped: partially_shipped
+                            sylius.ui.shipped: shipped
+            actions:
+                main:
+                    no_filter:
+                        type: default
+                        label: monsieurbiz_shipping_slot.ui.no_filter
+                        icon: 'tabler:x'
+                        options:
+                            link:
+                                route: monsieurbiz_shipping_slot_admin_slot_index
+                    reserved_slots:
+                        type: default
+                        label: monsieurbiz_shipping_slot.ui.reserved_slots
+                        icon: 'tabler:shopping-cart'
+                        options:
+                            link:
+                                route: monsieurbiz_shipping_slot_admin_slot_index
+                                parameters:
+                                    criteria:
+                                        orderState: cart
+                    awaiting_slots:
+                        type: default
+                        label: monsieurbiz_shipping_slot.ui.awaiting_slots
+                        icon: 'tabler:list-details'
+                        options:
+                            link:
+                                route: monsieurbiz_shipping_slot_admin_slot_index
+                                parameters:
+                                    criteria:
+                                        paymentState: awaiting_payment
+                    slots_to_prepare:
+                        type: default
+                        label: monsieurbiz_shipping_slot.ui.slots_to_prepare
+                        icon: 'tabler:truck'
+                        options:
+                            link:
+                                route: monsieurbiz_shipping_slot_admin_slot_index
+                                parameters:
+                                    criteria:
+                                        paymentState: paid
+                                        shippingState: ready
+                    prepared_slots:
+                        type: default
+                        label: monsieurbiz_shipping_slot.ui.prepared_slots
+                        icon: 'tabler:copy-check'
+                        options:
+                            link:
+                                route: monsieurbiz_shipping_slot_admin_slot_index
+                                parameters:
+                                    criteria:
+                                        paymentState: paid
+                                        shippingState: shipped
+
+        monsieurbiz_shipping_slot_config:
+            driver:
+                options:
+                    class: '%monsieurbiz_shipping_slot.model.shipping_slot_config.class%'
+            fields:
+                name:
+                    type: string
+                    label: sylius.ui.name
+            actions:
+                main:
+                    create:
+                        type: create
+                item:
+                    update:
+                        type: update
+                    delete:
+                        type: delete

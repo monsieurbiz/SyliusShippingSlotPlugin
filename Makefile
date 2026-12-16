@@ -1,11 +1,13 @@
 .DEFAULT_GOAL := help
 SHELL=/bin/bash
 APP_DIR=tests/Application
-SYLIUS_VERSION=1.14.0
+SYLIUS_VERSION=2.3.*
+SYLIUS_STANDARD_VERSION=2.3.0
 SYMFONY=cd ${APP_DIR} && symfony
 COMPOSER=symfony composer
 CONSOLE=${SYMFONY} console
 export COMPOSE_PROJECT_NAME=shipping-slot
+export COMPOSE_FILE=$(abspath docker-compose.yaml.dist)
 export MIGRATIONS_NAMESPACE=MonsieurBiz\\SyliusShippingSlotPlugin\\Migrations
 export USER_UID=$(shell id -u)
 PLUGIN_NAME=sylius-${COMPOSE_PROJECT_NAME}-plugin
@@ -30,7 +32,7 @@ reset: ## Stop docker and remove dependencies
 	rm -rf vendor composer.lock
 .PHONY: reset
 
-dependencies: composer.lock node_modules ## Setup the dependencies
+dependencies: composer.lock ## Setup the PHP dependencies
 .PHONY: dependencies
 
 .php-version: .php-version.dist
@@ -44,50 +46,35 @@ php.ini: php.ini.dist
 composer.lock: composer.json
 	${COMPOSER} install --no-scripts --no-plugins
 
-yarn.install: ${APP_DIR}/yarn.lock
-
-${APP_DIR}/yarn.lock:
-	ln -sf ${APP_DIR}/node_modules node_modules
+yarn.install: ## Install and build the Sylius test application's assets
 	cd ${APP_DIR} && ${YARN} install && ${YARN} build
-	${YARN} install
-	${YARN} encore prod
-
-node_modules: ${APP_DIR}/node_modules ## Install the Node dependencies using yarn
-
-${APP_DIR}/node_modules: yarn.install
+.PHONY: yarn.install
 
 ###
 ### TEST APPLICATION
 ### ¯¯¯¯¯
 
-application: .php-version php.ini ${APP_DIR} setup_application ${APP_DIR}/docker-compose.yaml
+application: .php-version php.ini ${APP_DIR} setup_application
 
 ${APP_DIR}:
-	(${COMPOSER} create-project --no-interaction --prefer-dist --no-scripts --no-progress --no-install sylius/sylius-standard="~${SYLIUS_VERSION}" ${APP_DIR})
+	(${COMPOSER} create-project --no-interaction --prefer-dist --no-scripts --no-progress --no-install sylius/sylius-standard="${SYLIUS_STANDARD_VERSION}" ${APP_DIR})
 
 setup_application:
-	rm -f ${APP_DIR}/yarn.lock
 	(cd ${APP_DIR} && ${COMPOSER} config repositories.plugin '{"type": "path", "url": "../../"}')
 	(cd ${APP_DIR} && ${COMPOSER} config extra.symfony.allow-contrib true)
 	(cd ${APP_DIR} && ${COMPOSER} config minimum-stability dev)
 	(cd ${APP_DIR} && ${COMPOSER} config --no-plugins allow-plugins true)
-	(cd ${APP_DIR} && ${COMPOSER} config --no-plugins --json extra.symfony.endpoint '["https://api.github.com/repos/monsieurbiz/symfony-recipes/contents/index.json?ref=flex/master","flex://defaults"]')
-	(cd ${APP_DIR} && ${COMPOSER} require --no-install --no-scripts --no-progress sylius/sylius="~${SYLIUS_VERSION}") # Make sure to install the required version of sylius because the sylius-standard has a soft constraint
+	(cd ${APP_DIR} && ${COMPOSER} config --no-plugins --json extra.symfony.endpoint '["flex://defaults"]')
+	(cd ${APP_DIR} && ${COMPOSER} config extra.symfony.require '7.4.*')
+	(cd ${APP_DIR} && ${COMPOSER} require --no-install --no-scripts --no-progress sylius/sylius="${SYLIUS_VERSION}") # Keep the application on the supported minor
 	$(MAKE) ${APP_DIR}/.php-version
 	$(MAKE) ${APP_DIR}/php.ini
 	(cd ${APP_DIR} && ${COMPOSER} install --no-interaction)
 	$(MAKE) apply_dist
-	(cd ${APP_DIR} && ${COMPOSER} require --no-progress --no-interaction monsieurbiz/${PLUGIN_NAME}="*@dev")
-	rm -rf ${APP_DIR}/var/cache
+	(cd ${APP_DIR} && SYMFONY_ALLOW_CONTRIB=0 ${COMPOSER} require --no-progress --no-interaction monsieurbiz/${PLUGIN_NAME}="*@dev")
+	symfony php tests/register-bundle.php
+	${CONSOLE} cache:clear
 
-
-${APP_DIR}/docker-compose.yaml:
-	rm -f ${APP_DIR}/docker-compose.yml
-	rm -f ${APP_DIR}/docker-compose.yaml
-	rm -f ${APP_DIR}/compose.yml # Remove Sylius file about Docker
-	rm -f ${APP_DIR}/compose.override.dist.yml # Remove Sylius file about Docker
-	ln -s ../../docker-compose.yaml.dist ${APP_DIR}/docker-compose.yaml
-.PHONY: ${APP_DIR}/docker-compose.yaml
 
 ${APP_DIR}/.php-version: .php-version
 	(cd ${APP_DIR} && ln -sf ../../.php-version)
@@ -137,13 +124,13 @@ test.container: ## Lint the symfony container
 	${CONSOLE} lint:container
 
 test.yaml: ## Lint the symfony Yaml files
-	${CONSOLE} lint:yaml ../../src/Resources/config --parse-tags
+	${CONSOLE} lint:yaml ../../config --parse-tags
 
 test.schema: ## Validate MySQL Schema
 	${CONSOLE} doctrine:schema:validate
 
 test.twig: ## Validate Twig templates
-	${CONSOLE} lint:twig --no-debug templates/ ../../src/Resources/views/
+	${CONSOLE} lint:twig --no-debug templates/ ../../templates/
 
 ###
 ### SYLIUS
@@ -155,12 +142,14 @@ sylius: dependencies sylius.database sylius.fixtures sylius.assets messenger.set
 sylius.database: ## Setup the database
 	${CONSOLE} doctrine:database:drop --if-exists --force
 	${CONSOLE} doctrine:database:create --if-not-exists
-	${CONSOLE} doctrine:migration:migrate -n
+	${CONSOLE} doctrine:migrations:migrate -n
+	${CONSOLE} doctrine:migrations:diff --namespace=DoctrineMigrations --allow-empty-diff -n
+	${CONSOLE} doctrine:migrations:migrate -n
 
 sylius.fixtures: ## Run the fixtures
 	${CONSOLE} sylius:fixtures:load -n default
 
-sylius.assets: ## Install all assets with symlinks
+sylius.assets: yarn.install ## Build Sylius assets and install the plugin's distributed assets
 	${CONSOLE} assets:install --symlink
 	${CONSOLE} sylius:install:assets
 	${CONSOLE} sylius:theme:assets:install --symlink

@@ -186,7 +186,7 @@ class SlotGenerator implements SlotGeneratorInterface
             $slotsByTimestamp[$timestamp->format(DateTime::W3C)][] = $slot;
         }
 
-        $fullTimestamps = array_filter($slotsByTimestamp, function ($timestampSlots) use ($availableSpots) {
+        $fullTimestamps = array_filter($slotsByTimestamp, static function ($timestampSlots) use ($availableSpots) {
             return \count($timestampSlots) >= $availableSpots;
         });
 
@@ -236,7 +236,7 @@ class SlotGenerator implements SlotGeneratorInterface
 
         $currentSlot = $this->getSlotByMethod($shippingMethod);
         $fullSlots = $this->getFullSlots($shippingMethod, $startDate);
-        $unavailableTimestamps = array_map(function (SlotInterface $slot) {
+        $unavailableTimestamps = array_map(static function (SlotInterface $slot) {
             return $slot->getTimestamp();
         }, $fullSlots);
 
@@ -294,7 +294,7 @@ class SlotGenerator implements SlotGeneratorInterface
     private function getShippingSlotConfig(ShippingMethodInterface $shippingMethod, ?int $shippingSlotConfig): ?ShippingSlotConfigInterface
     {
         $shippingSlotConfig = null !== $shippingSlotConfig ? $shippingMethod->getShippingSlotConfigs()->filter(
-            fn (ShippingSlotConfigInterface $config) => $config->getId() === $shippingSlotConfig
+            static fn (ShippingSlotConfigInterface $config) => $config->getId() === $shippingSlotConfig
         )->first() : $shippingMethod->getShippingSlotConfigs()->first();
 
         return $shippingSlotConfig ?: $shippingMethod->getShippingSlotConfig();

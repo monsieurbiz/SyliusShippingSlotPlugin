@@ -14,15 +14,15 @@ declare(strict_types=1);
 namespace MonsieurBiz\SyliusShippingSlotPlugin\Command;
 
 use MonsieurBiz\SyliusShippingSlotPlugin\Remover\SlotRemoverInterface;
+use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 
+#[AsCommand(name: 'monsieurbiz:shipping-slot:remove-expired-slots')]
 class RemoveExpiredSlotsCommand extends Command
 {
-    protected static $defaultName = 'monsieurbiz:shipping-slot:remove-expired-slots';
-
     private ParameterBagInterface $parameterBag;
 
     private SlotRemoverInterface $slotRemover;
@@ -31,7 +31,7 @@ class RemoveExpiredSlotsCommand extends Command
     {
         $this->parameterBag = $parameterBag;
         $this->slotRemover = $slotRemover;
-        parent::__construct(static::$defaultName);
+        parent::__construct();
     }
 
     protected function configure(): void
@@ -44,7 +44,7 @@ class RemoveExpiredSlotsCommand extends Command
     /**
      * @SuppressWarnings(PHPMD.UnusedFormalParameter)
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         /** @var string $expirationPeriod */
         $expirationPeriod = $this->parameterBag->get('monsieurbiz_sylius_shipping_slot.slot_expiration_period');
@@ -55,6 +55,6 @@ class RemoveExpiredSlotsCommand extends Command
 
         $this->slotRemover->removeIdleSlots($expirationPeriod);
 
-        return 0;
+        return Command::SUCCESS;
     }
 }

@@ -1,0 +1,44 @@
+sylius_twig_hooks:
+    hooks:
+        'sylius_admin.shipping_slot_config.create.content.form.sections.general':
+            default: &shipping_slot_config_fields
+                template: '@MonsieurBizSyliusShippingSlotPlugin/Admin/Form/ShippingSlotConfig/fields.html.twig'
+        'sylius_admin.shipping_slot_config.update.content.form.sections.general':
+            default: *shipping_slot_config_fields
+        'sylius_admin.shipping_method.create.content.form.configuration':
+            shipping_slot_configuration: &shipping_slot_configuration
+                template: '@MonsieurBizSyliusShippingSlotPlugin/Admin/Form/ShippingMethod/shipping_slot_configuration.html.twig'
+                priority: -100
+        'sylius_admin.shipping_method.update.content.form.configuration':
+            shipping_slot_configuration: *shipping_slot_configuration
+        'sylius_admin.product.create.content.form.sections.shipping':
+            preparation_delay: &product_preparation_delay
+                template: '@MonsieurBizSyliusShippingSlotPlugin/Admin/Form/Product/preparation_delay.html.twig'
+                priority: -100
+        'sylius_admin.product.update.content.form.sections.shipping':
+            preparation_delay: *product_preparation_delay
+        'sylius_admin.product_variant.create.content.form.sections.general.body.shipping':
+            preparation_delay: &variant_preparation_delay
+                template: '@MonsieurBizSyliusShippingSlotPlugin/Admin/Form/ProductVariant/preparation_delay.html.twig'
+                priority: -100
+        'sylius_admin.product_variant.update.content.form.sections.general.body.shipping':
+            preparation_delay: *variant_preparation_delay
+        'sylius_admin.order.show.content.sections#right':
+            shipping_slots:
+                template: '@MonsieurBizSyliusShippingSlotPlugin/Admin/Order/Show/_slots.html.twig'
+                priority: -100
+        'sylius_shop.base#stylesheets':
+            shipping_slot_styles:
+                template: '@MonsieurBizSyliusShippingSlotPlugin/Shop/_styles.html.twig'
+                priority: -100
+        'sylius_shop.base#javascripts':
+            shipping_slot_scripts:
+                template: '@MonsieurBizSyliusShippingSlotPlugin/Shop/app.html.twig'
+                priority: -100
+        'sylius_shop.checkout.select_shipping.content.form.shipments.shipment':
+            shipping_slot_calendar:
+                template: '@MonsieurBizSyliusShippingSlotPlugin/Shop/ShippingMethod/calendar.html.twig'
+                priority: -200
+        'sylius_shop.shared.order.show.summary.addresses.shipping.body':
+            address:
+                template: '@MonsieurBizSyliusShippingSlotPlugin/Shop/Order/Common/_slots.html.twig'

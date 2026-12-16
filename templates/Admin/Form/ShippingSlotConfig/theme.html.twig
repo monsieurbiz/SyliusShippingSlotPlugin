@@ -1,0 +1,54 @@
+{% macro rule(entry) %}
+    <div class="mb-2" data-rule-index="{{ entry.vars.name }}">
+        <div class="input-group">
+            {{ form_widget(entry, {attr: {'aria-label': 'monsieurbiz_shipping_slot.ui.form.rrule'|trans}}) }}
+            <button type="button" class="btn btn-outline-secondary" data-remove-rule>
+                {{ 'monsieurbiz_shipping_slot.ui.form.remove_rrule'|trans }}
+            </button>
+        </div>
+        {{ form_errors(entry) }}
+    </div>
+{% endmacro %}
+
+{% block _monsieurbiz_shipping_slot_config_rrules_widget %}
+    <div {{ block('widget_container_attributes') }}>
+        <div data-rules>
+            {% for entry in form %}
+                {{ _self.rule(entry) }}
+            {% endfor %}
+        </div>
+        <template>{{ _self.rule(prototype) }}</template>
+        <button type="button" class="btn btn-outline-primary" data-add-rule>
+            {{ 'monsieurbiz_shipping_slot.ui.form.add_rrule'|trans }}
+        </button>
+    </div>
+
+    <script>
+        (() => {
+            const collection = document.getElementById('{{ id|e('js') }}');
+            const rules = collection.querySelector('[data-rules]');
+            const prototype = collection.querySelector('template');
+            const addButton = collection.querySelector('[data-add-rule]');
+            let nextIndex = 1 + Math.max(-1, ...Array.from(rules.children, row => Number(row.dataset.ruleIndex)));
+
+            addButton.addEventListener('click', () => {
+                const row = prototype.content.firstElementChild.cloneNode(true);
+                const input = row.querySelector('input');
+                const index = String(nextIndex++);
+                row.dataset.ruleIndex = index;
+                input.id = input.id.replace('__name__', index);
+                input.name = input.name.replace('__name__', index);
+                rules.append(row);
+                input.focus();
+            });
+
+            rules.addEventListener('click', event => {
+                const button = event.target.closest('[data-remove-rule]');
+                if (button) {
+                    button.closest('[data-rule-index]').remove();
+                    addButton.focus();
+                }
+            });
+        })();
+    </script>
+{% endblock %}

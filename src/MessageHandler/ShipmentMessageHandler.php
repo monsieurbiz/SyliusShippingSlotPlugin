@@ -16,9 +16,10 @@ namespace MonsieurBiz\SyliusShippingSlotPlugin\MessageHandler;
 use MonsieurBiz\SyliusShippingSlotPlugin\Event\ShipmentPaidEvent;
 use MonsieurBiz\SyliusShippingSlotPlugin\Message\ShipmentMessage;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
-use Symfony\Component\Messenger\Handler\MessageHandlerInterface;
+use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 
-class ShipmentMessageHandler implements MessageHandlerInterface
+#[AsMessageHandler]
+class ShipmentMessageHandler
 {
     protected EventDispatcherInterface $eventDispatcher;
 

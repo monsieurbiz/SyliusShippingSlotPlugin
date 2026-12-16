@@ -1,0 +1,4 @@
+{% if app.request.attributes.get('_route') == 'sylius_shop_checkout_select_shipping' %}
+<link rel="stylesheet" href="{{ asset('bundles/monsieurbizsyliusshippingslotplugin/css/shipping-slot-js.css') }}">
+<link rel="stylesheet" href="{{ asset('bundles/monsieurbizsyliusshippingslotplugin/css/shipping-slot-css.css') }}">
+{% endif %}

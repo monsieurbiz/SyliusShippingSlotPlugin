@@ -184,7 +184,7 @@ global.MonsieurBizShippingSlotManager = class {
     let data = new FormData();
     data.append("event", JSON.stringify(slot.event));
     data.append("shippingMethod", shippingMethodInput.value);
-    data.append("shipmentIndex", shippingMethodInput.getAttribute("tabIndex"));
+    data.append("shipmentIndex", shippingMethodInput.dataset.shipmentIndex);
     data.append("shippingSlotConfig", shippingSlotConfigSelect !== null ? shippingSlotConfigSelect.value : '');
     req.send(data);
   }
@@ -195,7 +195,7 @@ global.MonsieurBizShippingSlotManager = class {
     req.open("post", this.resetSlotUrl, true);
     req.setRequestHeader("X-Requested-With", "XMLHttpRequest");
     let data = new FormData();
-    data.append("shipmentIndex", shippingMethodInput.getAttribute("tabIndex"));
+    data.append("shipmentIndex", shippingMethodInput.dataset.shipmentIndex);
     req.send(data);
   }
 

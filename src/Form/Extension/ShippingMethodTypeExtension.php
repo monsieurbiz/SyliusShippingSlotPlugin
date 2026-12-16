@@ -46,7 +46,7 @@ class ShippingMethodTypeExtension extends AbstractTypeExtension
                 ],
             ])
             // Add the shipping slot config from the old attribute to the shipping method if it's not already set
-            ->addEventListener(FormEvents::PRE_SET_DATA, function (FormEvent $event): void {
+            ->addEventListener(FormEvents::PRE_SET_DATA, static function (FormEvent $event): void {
                 $shippingMethod = $event->getData();
                 if (!$shippingMethod instanceof ShippingMethodInterface) {
                     return;
