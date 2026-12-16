@@ -2,31 +2,38 @@
 
 <h1 align="center">Shipping Slot</h1>
 
-[![Shipping Slot Plugin license](https://img.shields.io/github/license/monsieurbiz/SyliusShippingSlotPlugin?public)](https://github.com/monsieurbiz/SyliusShippingSlotPlugin/blob/master/LICENSE.txt)
+[![Shipping Slot Plugin license](https://img.shields.io/github/license/monsieurbiz/SyliusShippingSlotPlugin?public)](LICENCE.txt)
 [![Tests](https://github.com/monsieurbiz/SyliusShippingSlotPlugin/actions/workflows/tests.yaml/badge.svg)](https://github.com/monsieurbiz/SyliusShippingSlotPlugin/actions/workflows/tests.yaml)
 [![Security](https://github.com/monsieurbiz/SyliusShippingSlotPlugin/actions/workflows/security.yaml/badge.svg)](https://github.com/monsieurbiz/SyliusShippingSlotPlugin/actions/workflows/security.yaml)
-[![Flex Recipe](https://github.com/monsieurbiz/SyliusShippingSlotPlugin/actions/workflows/recipe.yaml/badge.svg)](https://github.com/monsieurbiz/SyliusShippingSlotPlugin/actions/workflows/recipe.yaml)
+[![Standalone installation](https://github.com/monsieurbiz/SyliusShippingSlotPlugin/actions/workflows/recipe.yaml/badge.svg)](https://github.com/monsieurbiz/SyliusShippingSlotPlugin/actions/workflows/recipe.yaml)
 
-This plugin allows you to choose a delivery date and time.
+Shipping Slot lets customers choose a delivery date and time at checkout. In
+the admin, merchants configure recurring hours, preparation delays and slot
+capacity. The **Shipping slots** list shows reservations and lets merchants
+filter them by order, payment or shipping state.
+
+The plugin does not require `SyliusShippingPlugin`. Multiple calendars for a
+shipping method do not represent pickup locations. Selecting a store and
+tracking capacity per location are not part of this version.
 
 ## Compatibility
 
-| Sylius Version | PHP Version     |
-|----------------|-----------------|
-| 1.12           | 8.1 - 8.2 - 8.3 |
-| 1.13           | 8.1 - 8.2 - 8.3 |
-| 1.14           | 8.1 - 8.2 - 8.3 |
+| Sylius | PHP |
+| --- | --- |
+| 2.3 | 8.3 or later in the PHP 8 series |
+
+Verified with Sylius 2.3.4 and PHP 8.3. For an existing Sylius 1 installation,
+see the [upgrade guide](UPGRADE-SYLIUS-2.md).
 
 ## Installation
 
-Install the plugin with `composer`:
-
-`composer require monsieurbiz/sylius-shipping-slot-plugin`
-
-If you are using Symfony Flex, the recipe will automatically do some actions.
+This port targets Shipping Slot 2.0 and Sylius 2.3. The 2.0 Symfony Flex recipe
+registers the bundle and imports the routes and configuration. When testing
+before the new recipe is published, register them manually. Do not apply the
+1.0 recipe to the Sylius 2 port.
 
 <details>
-<summary>For the installation without Flex, follow these additional steps</summary>
+<summary>Register the bundle and imports</summary>
 <p>
 1. Add the plugin to your `config/bundles.php` file:
 
@@ -41,21 +48,21 @@ return [
 
 ```yaml
 imports:
-    - { resource: "@MonsieurBizSyliusShippingSlotPlugin/Resources/config/config.yaml" }
+    - { resource: "@MonsieurBizSyliusShippingSlotPlugin/config/config.yaml" }
 ```
 
 3. Import the plugin's routing by creating a new file `config/routes/monsieurbiz_sylius_shipping_slot_plugin.yaml` with the following content:
 
 ```yaml
-monsieurbiz_sylius_shipping_slot_plugin:
-    resource: "@MonsieurBizSyliusShippingSlotPlugin/Resources/config/routing.yaml"
+monsieurbiz_shipping_slot_admin:
+    resource: "@MonsieurBizSyliusShippingSlotPlugin/config/routing/admin.yaml"
+    prefix: /admin
+
+monsieurbiz_shipping_slot_shop:
+    resource: "@MonsieurBizSyliusShippingSlotPlugin/config/routing/shop.yaml"
+    prefix: /{_locale}
 ```
 
-4. Copy the override template from the plugin to your `templates` directory:
-
-```bash
-mkdir -p templates/bundles/; cp -Rv vendor/monsieurbiz/sylius-shipping-slot-plugin/src/Resources/views/SyliusShopBundle templates/bundles/
-````
 </p>
 </details>
 
@@ -173,20 +180,22 @@ use Sylius\Component\Shipping\Model\ShippingMethodTranslationInterface;
 }
 ```
 
-5. Update your database schema with the following command:
+5. Add concrete `Slot` and `ShippingSlotConfig` entities that extend the plugin
+models. Set their classes in `sylius_resource`. See the [test application
+entities](dist/src/Entity/Shipping) and [resource
+configuration](dist/config/packages/monsieurbiz_sylius_shipping_slot_plugin.yaml).
+Do not copy the test application's migration configuration into your shop.
+
+6. Run the existing migrations. Generate and review any additional migration
+for your application before applying it.
 
 ```bash
 bin/console doctrine:migrations:migrate
-```
-
-6. Generate the migration and update your database schema:
-
-```bash
 bin/console doctrine:migrations:diff
 bin/console doctrine:migrations:migrate
 ```
 
-## Contributing
+## Development
 
-You can open an issue or a Pull Request if you want! 😘  
-Thank you!
+See [DEVELOPMENT.md](DEVELOPMENT.md) for setup and [TESTING.md](TESTING.md) for
+the checkout and admin list scenarios.
