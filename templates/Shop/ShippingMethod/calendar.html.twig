@@ -1,0 +1,12 @@
+{% set form = hookable_metadata.context.form %}
+
+{% for choice in form.method.vars.choices %}
+    {% set method = choice.data %}
+    {% if method.shippingSlotConfigs|length or method.shippingSlotConfig %}
+        {% set form_shipping_slot_configurations = form.shippingSlotConfigs[method.code] ?? null %}
+        {% if form_shipping_slot_configurations and form_shipping_slot_configurations.vars.choices|length %}
+            {% include '@MonsieurBizSyliusShippingSlotPlugin/Shop/ShippingMethod/ShippingSlot/_slotConfig.html.twig' %}
+        {% endif %}
+        <div class="monsieurbiz_shipping_slot_calendar {{ method.code }}" style="display: none;"></div>
+    {% endif %}
+{% endfor %}

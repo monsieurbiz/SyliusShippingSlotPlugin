@@ -1,0 +1,7 @@
+{% set slots = hookable_metadata.context.order.slots %}
+
+{% for slot in slots %}
+        {% include '@MonsieurBizSyliusShippingSlotPlugin/Shop/Order/Common/_slot.html.twig' %}
+{% else %}
+    {% include '@SyliusShop/shared/address.html.twig' %}
+{% endfor %}

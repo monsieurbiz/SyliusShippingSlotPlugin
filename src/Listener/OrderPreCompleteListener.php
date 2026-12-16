@@ -18,7 +18,7 @@ use MonsieurBiz\SyliusShippingSlotPlugin\Entity\OrderInterface;
 use MonsieurBiz\SyliusShippingSlotPlugin\Entity\ShipmentInterface;
 use MonsieurBiz\SyliusShippingSlotPlugin\Entity\ShippingMethodInterface;
 use MonsieurBiz\SyliusShippingSlotPlugin\Generator\SlotGeneratorInterface;
-use Sylius\Bundle\ResourceBundle\Event\ResourceControllerEvent;
+use Sylius\Resource\Symfony\EventDispatcher\GenericEvent;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\Routing\RouterInterface;
 use Webmozart\Assert\Assert;
@@ -47,7 +47,7 @@ final class OrderPreCompleteListener
         $this->missingSlots = [];
     }
 
-    public function checkSlot(ResourceControllerEvent $event): void
+    public function checkSlot(GenericEvent $event): void
     {
         $order = $event->getSubject();
 
@@ -66,7 +66,7 @@ final class OrderPreCompleteListener
         $this->slotManager->flush();
         $event->stop(
             'monsieurbiz_shipping_slot.order.slot_no_longer_available',
-            ResourceControllerEvent::TYPE_ERROR
+            GenericEvent::TYPE_ERROR
         );
         $event->setResponse(new RedirectResponse($this->router->generate('sylius_shop_cart_summary')));
     }
@@ -79,7 +79,7 @@ final class OrderPreCompleteListener
         /** @var ShippingMethodInterface|null $shippingMethod */
         $shippingMethod = $shipment->getMethod();
         Assert::isInstanceOf($shippingMethod, ShippingMethodInterface::class);
-        if (!$shippingMethod->getShippingSlotConfig()) {
+        if (null === $shippingMethod->getShippingSlotConfig() && $shippingMethod->getShippingSlotConfigs()->isEmpty()) {
             return;
         }
 

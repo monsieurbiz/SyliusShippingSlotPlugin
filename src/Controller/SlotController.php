@@ -135,7 +135,7 @@ class SlotController extends AbstractController
     private function getShippingSlotConfig(ShippingMethodInterface $shippingMethod, ?int $shippingSlotConfig): ?ShippingSlotConfigInterface
     {
         $shippingSlotConfig = null !== $shippingSlotConfig ? $shippingMethod->getShippingSlotConfigs()->filter(
-            fn (ShippingSlotConfigInterface $config) => $config->getId() === $shippingSlotConfig
+            static fn (ShippingSlotConfigInterface $config) => $config->getId() === $shippingSlotConfig
         )->first() : $shippingMethod->getShippingSlotConfigs()->first();
 
         return $shippingSlotConfig ?: $shippingMethod->getShippingSlotConfig();

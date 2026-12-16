@@ -15,6 +15,7 @@ namespace MonsieurBiz\SyliusShippingSlotPlugin\Transition;
 
 use MonsieurBiz\SyliusShippingSlotPlugin\Entity\OrderInterface;
 use MonsieurBiz\SyliusShippingSlotPlugin\Remover\SlotRemoverInterface;
+use Symfony\Component\Workflow\Event\CompletedEvent;
 
 final class OrderCancelTransition
 {
@@ -28,5 +29,13 @@ final class OrderCancelTransition
     public function __invoke(OrderInterface $order): void
     {
         $this->slotRemover->removeOrderSlots($order);
+    }
+
+    public function onCompleted(CompletedEvent $event): void
+    {
+        $order = $event->getSubject();
+        if ($order instanceof OrderInterface) {
+            $this($order);
+        }
     }
 }

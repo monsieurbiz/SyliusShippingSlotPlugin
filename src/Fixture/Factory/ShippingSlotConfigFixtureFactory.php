@@ -77,7 +77,7 @@ class ShippingSlotConfigFixtureFactory extends AbstractExampleFactory implements
             ->setDefault('timezone', function (): string {
                 return $this->faker->timezone;
             })
-            ->setDefault('rrules', function (): array {
+            ->setDefault('rrules', static function (): array {
                 return [
                     'RRULE:FREQ=HOURLY;INTERVAL=1;WKST=MO;BYDAY=MO,TU,WE,TH,FR;BYMONTH=9,10,11;BYHOUR=8,9,10,11,12,13,14,15,16,17,18;BYMINUTE=0;BYSECOND=0',
                     'RRULE:FREQ=HOURLY;INTERVAL=1;WKST=MO;BYDAY=MO,TU,WE,TH,FR;BYMONTH=9,10,11;BYHOUR=8,9,10,11,12,13,14,15,16,17,18;BYMINUTE=30;BYSECOND=0',

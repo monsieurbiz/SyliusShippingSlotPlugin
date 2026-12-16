@@ -38,7 +38,7 @@ final class MonsieurBizSyliusShippingSlotExtension extends Extension implements 
             $container->setParameter('monsieurbiz_sylius_shipping_slot.slot_expiration_period', $config['expiration']['slot']);
         }
 
-        $loader = new YamlFileLoader($container, new FileLocator(__DIR__ . '/../Resources/config'));
+        $loader = new YamlFileLoader($container, new FileLocator(\dirname(__DIR__, 2) . '/config'));
         $loader->load('services.yaml');
     }
 
@@ -62,7 +62,7 @@ final class MonsieurBizSyliusShippingSlotExtension extends Extension implements 
 
     protected function getMigrationsDirectory(): string
     {
-        return '@MonsieurBizSyliusShippingSlotPlugin/Migrations';
+        return '@MonsieurBizSyliusShippingSlotPlugin/src/Migrations';
     }
 
     protected function getNamespacesOfMigrationsExecutedBefore(): array

@@ -1,5 +1,14 @@
 imports:
-    - { resource: "@MonsieurBizSyliusShippingSlotPlugin/Resources/config/config.yaml" }
+    - { resource: "@MonsieurBizSyliusShippingSlotPlugin/config/config.yaml" }
+
+doctrine_migrations:
+    migrations_paths:
+        'App\Migrations': '%kernel.project_dir%/src/Migrations'
+
+sylius_labs_doctrine_migrations_extra:
+    migrations:
+        'App\Migrations':
+            - 'MonsieurBiz\SyliusShippingSlotPlugin\Migrations'
 
 monsieurbiz_sylius_shipping_slot:
     expiration:

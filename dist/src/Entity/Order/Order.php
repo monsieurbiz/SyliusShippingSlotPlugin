@@ -17,7 +17,11 @@ use Doctrine\ORM\Mapping as ORM;
 use MonsieurBiz\SyliusShippingSlotPlugin\Entity\OrderInterface as MonsieurBizOrderInterface;
 use MonsieurBiz\SyliusShippingSlotPlugin\Entity\OrderTrait;
 use Sylius\Component\Core\Model\Order as SyliusOrder;
-use Sylius\Component\Core\Model\OrderInterface;
+use Sylius\MolliePlugin\Entity\AbandonedEmailOrderTrait;
+use Sylius\MolliePlugin\Entity\MolliePaymentIdOrderTrait;
+use Sylius\MolliePlugin\Entity\OrderInterface;
+use Sylius\MolliePlugin\Entity\QRCodeOrderTrait;
+use Sylius\MolliePlugin\Entity\RecurringOrderTrait;
 
 /**
  * @ORM\Entity
@@ -27,5 +31,9 @@ use Sylius\Component\Core\Model\OrderInterface;
 #[ORM\Table(name: 'sylius_order')]
 class Order extends SyliusOrder implements OrderInterface, MonsieurBizOrderInterface
 {
+    use AbandonedEmailOrderTrait;
+    use MolliePaymentIdOrderTrait;
     use OrderTrait;
+    use QRCodeOrderTrait;
+    use RecurringOrderTrait;
 }

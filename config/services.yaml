@@ -1,0 +1,47 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+        public: false
+
+    MonsieurBiz\SyliusShippingSlotPlugin\:
+        resource: '../src/*'
+        exclude: '../src/{Entity,Migrations}'
+
+    MonsieurBiz\SyliusShippingSlotPlugin\Controller\:
+        resource: '../src/Controller'
+        tags: ['controller.service_arguments']
+
+    MonsieurBiz\SyliusShippingSlotPlugin\Transition\PaymentPaidTransition:
+        tags:
+            - { name: kernel.event_listener, event: workflow.sylius_payment.completed.complete, method: onCompleted }
+
+    MonsieurBiz\SyliusShippingSlotPlugin\Transition\OrderCancelTransition:
+        tags:
+            - { name: kernel.event_listener, event: workflow.sylius_order.completed.cancel, method: onCompleted }
+
+    # ShippingSlotConfigType Form
+    MonsieurBiz\SyliusShippingSlotPlugin\Form\Type\ShippingSlotConfigType:
+        arguments:
+            $dataClass: '%monsieurbiz_shipping_slot.model.shipping_slot_config.class%'
+            $validationGroups: ['monsieurbiz']
+
+    # Menu item in admin panel
+    MonsieurBiz\SyliusShippingSlotPlugin\Listener\AdminMenuListener:
+        tags:
+            - { name: kernel.event_listener, event: sylius.menu.admin.main, method: addAdminMenuItem }
+
+    # Remove shipping slot on cart clean
+    MonsieurBiz\SyliusShippingSlotPlugin\Listener\CartsPreRemoveListener:
+        tags:
+            - { name: kernel.event_listener, event: sylius.carts.pre_remove, method: removeExpiredCartsSlots }
+
+    # Validate slot on checkout complete
+    MonsieurBiz\SyliusShippingSlotPlugin\Listener\OrderPreCompleteListener:
+        tags:
+            - { name: kernel.event_listener, event: sylius.order.pre_complete, method: checkSlot }
+
+    # Form type for shipping slot configs by shipping method in checkout
+    MonsieurBiz\SyliusShippingSlotPlugin\Form\Type\ShippingSlotConfigsByMethod:
+        arguments:
+            $repository: '@sylius.repository.shipping_method'

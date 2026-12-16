@@ -1,0 +1,5 @@
+{% set form = hookable_metadata.context.form %}
+
+{% if form.variant.preparationDelay is defined %}
+    {{ form_row(form.variant.preparationDelay) }}
+{% endif %}

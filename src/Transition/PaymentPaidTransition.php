@@ -18,6 +18,7 @@ use MonsieurBiz\SyliusShippingSlotPlugin\Entity\ShipmentInterface;
 use MonsieurBiz\SyliusShippingSlotPlugin\Message\ShipmentMessage;
 use Sylius\Component\Core\Model\PaymentInterface;
 use Symfony\Component\Messenger\MessageBusInterface;
+use Symfony\Component\Workflow\Event\CompletedEvent;
 
 final class PaymentPaidTransition
 {
@@ -50,6 +51,14 @@ final class PaymentPaidTransition
         /** @var OrderInterface $order */
         $order = $payment->getOrder();
 
-        return null !== $order && \count($order->getSlots());
+        return $order instanceof OrderInterface && \count($order->getSlots());
+    }
+
+    public function onCompleted(CompletedEvent $event): void
+    {
+        $payment = $event->getSubject();
+        if ($payment instanceof PaymentInterface) {
+            $this($payment);
+        }
     }
 }
