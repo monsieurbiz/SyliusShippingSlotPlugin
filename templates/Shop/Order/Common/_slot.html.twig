@@ -5,7 +5,7 @@
     {% endif %}
     <div class="content">
         <div class="ui label">
-            {{ slot.timestamp|format_date('short') }}
+            {{ slot.timestamp|format_date('short', timezone=slot.timezone) }}
             <div class="detail">
                 {{ slot.timestamp|date('H:i', slot.timezone) }}
                 -

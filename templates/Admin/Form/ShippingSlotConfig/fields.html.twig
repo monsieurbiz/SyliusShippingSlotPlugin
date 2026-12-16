@@ -1,0 +1,4 @@
+{% set form = hookable_metadata.context.form %}
+{% form_theme form '@SyliusAdmin/shared/form_theme.html.twig' '@MonsieurBizSyliusShippingSlotPlugin/Admin/Form/ShippingSlotConfig/theme.html.twig' %}
+
+{{ form_widget(form) }}

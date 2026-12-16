@@ -8,7 +8,7 @@
         for (const input of shippingMethodInputs) {
             const shipmentIndex = input.name.match(/\[shipments\]\[(\d+)\]\[method\]$/);
             if (shipmentIndex) {
-                input.setAttribute('tabindex', shipmentIndex[1]);
+                input.dataset.shipmentIndex = shipmentIndex[1];
             }
         }
         let calendarContainers = document.querySelectorAll('.monsieurbiz_shipping_slot_calendar');

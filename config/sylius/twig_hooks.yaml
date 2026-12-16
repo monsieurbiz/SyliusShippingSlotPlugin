@@ -1,5 +1,10 @@
 sylius_twig_hooks:
     hooks:
+        'sylius_admin.shipping_slot_config.create.content.form.sections.general':
+            default: &shipping_slot_config_fields
+                template: '@MonsieurBizSyliusShippingSlotPlugin/Admin/Form/ShippingSlotConfig/fields.html.twig'
+        'sylius_admin.shipping_slot_config.update.content.form.sections.general':
+            default: *shipping_slot_config_fields
         'sylius_admin.shipping_method.create.content.form.configuration':
             shipping_slot_configuration: &shipping_slot_configuration
                 template: '@MonsieurBizSyliusShippingSlotPlugin/Admin/Form/ShippingMethod/shipping_slot_configuration.html.twig'
