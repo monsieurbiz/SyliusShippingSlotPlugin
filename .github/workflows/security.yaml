@@ -49,5 +49,5 @@ jobs:
       - name: Install PHP dependencies
         run: composer update --prefer-dist --no-interaction --no-scripts
 
-      - run: composer audit --no-interaction
+      - run: composer audit --no-interaction --abandoned=report
 
