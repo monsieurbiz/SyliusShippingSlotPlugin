@@ -20,6 +20,13 @@ sylius_fixtures:
                                 channels:
                                     - 'FASHION_WEB'
                                 zone: 'WORLD'
+                            standard_delivery:
+                                code: 'standard_delivery'
+                                name: 'Standard delivery (no time slot)'
+                                enabled: true
+                                channels:
+                                    - 'FASHION_WEB'
+                                zone: 'WORLD'
                 monsieurbiz_shipping_slot_config:
                     options:
                         custom:
@@ -65,7 +72,7 @@ sylius_fixtures:
                 monsieurbiz_shipping_slot_product_variant:
                     options:
                         product_variants:
-                            - code: 'Knitted_wool_blend_green_cap-variant-0'
+                            - code: 'Adventurous_Aurora_Cap-variant-0'
                               preparationDelay: 720
-                            - code: 'Cashmere_blend_violet_beanie-variant-0'
+                            - code: 'Blissful_Breeze_Cap-variant-0'
                               preparationDelay: 1440

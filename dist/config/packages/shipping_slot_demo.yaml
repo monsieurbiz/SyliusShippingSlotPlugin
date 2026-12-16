@@ -1,0 +1,41 @@
+services:
+    App\Fixture\ScheduledOrderExampleFactory:
+        parent: sylius.fixture.example_factory.order
+        autowire: false
+        autoconfigure: false
+
+    App\Fixture\ScheduledOrderFixture:
+        parent: sylius.fixture.order
+        autowire: false
+        autoconfigure: false
+        arguments:
+            $orderExampleFactory: '@App\Fixture\ScheduledOrderExampleFactory'
+        tags: ['sylius_fixtures.fixture']
+
+sylius_fixtures:
+    suites:
+        default:
+            fixtures:
+                shipping_slot_awaiting_payment:
+                    name: shipping_slot_demo_order
+                    priority: -100
+                    options:
+                        amount: 1
+                        channel: FASHION_WEB
+                        country: FR
+                shipping_slot_shipped:
+                    name: shipping_slot_demo_order
+                    priority: -100
+                    options:
+                        amount: 1
+                        channel: FASHION_WEB
+                        country: FR
+                        fulfilled: true
+                shipping_slot_to_prepare:
+                    name: shipping_slot_demo_order
+                    priority: -100
+                    options:
+                        amount: 1
+                        channel: FASHION_WEB
+                        country: FR
+                        paid_only: true
