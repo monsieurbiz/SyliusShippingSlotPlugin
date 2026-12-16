@@ -5,7 +5,7 @@
 [![Shipping Slot Plugin license](https://img.shields.io/github/license/monsieurbiz/SyliusShippingSlotPlugin?public)](LICENCE.txt)
 [![Tests](https://github.com/monsieurbiz/SyliusShippingSlotPlugin/actions/workflows/tests.yaml/badge.svg)](https://github.com/monsieurbiz/SyliusShippingSlotPlugin/actions/workflows/tests.yaml)
 [![Security](https://github.com/monsieurbiz/SyliusShippingSlotPlugin/actions/workflows/security.yaml/badge.svg)](https://github.com/monsieurbiz/SyliusShippingSlotPlugin/actions/workflows/security.yaml)
-[![Standalone installation](https://github.com/monsieurbiz/SyliusShippingSlotPlugin/actions/workflows/recipe.yaml/badge.svg)](https://github.com/monsieurbiz/SyliusShippingSlotPlugin/actions/workflows/recipe.yaml)
+[![Flex Recipe](https://github.com/monsieurbiz/SyliusShippingSlotPlugin/actions/workflows/recipe.yaml/badge.svg)](https://github.com/monsieurbiz/SyliusShippingSlotPlugin/actions/workflows/recipe.yaml)
 
 Shipping Slot lets customers choose a delivery date and time at checkout. In
 the admin, merchants configure recurring hours, preparation delays and slot

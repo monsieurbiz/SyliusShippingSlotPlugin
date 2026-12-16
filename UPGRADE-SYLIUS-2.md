@@ -9,6 +9,9 @@ not set the next release number of ShippingSlot.
 The published Flex recipe for Sylius 1 still copies checkout overrides from
 `src/Resources`. Do not apply it to this branch. The test application uses
 `dist/` and registers the bundle without that recipe.
+The separate Flex Recipe workflow checks that the Monsieur Biz endpoint
+installs recipe 2.0. The endpoint must publish that recipe before the
+workflow can pass.
 
 Update the plugin imports to use
 `@MonsieurBizSyliusShippingSlotPlugin/config/config.yaml`,

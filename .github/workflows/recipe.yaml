@@ -1,4 +1,4 @@
-name: Standalone installation
+name: Flex Recipe
 
 on:
   push:
@@ -9,14 +9,53 @@ permissions:
   contents: read
 
 jobs:
-  installation:
+  recipe:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: shivammathur/setup-php@v2
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
           extensions: gd, intl, pdo_mysql
           tools: symfony-cli
-      - run: make application
-      - run: make test.container test.yaml test.twig
+
+      - uses: actions/checkout@v4
+        with:
+          path: plugin
+
+      - name: Determine Composer cache directory
+        id: composer-cache-directory
+        run: echo "directory=$(composer config cache-dir)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v3
+        with:
+          path: ${{ steps.composer-cache-directory.outputs.directory }}
+          key: composer2-php8.3-sylius2.3-${{ hashFiles('plugin/composer.json') }}
+          restore-keys: composer2-php8.3-sylius2.3-
+
+      - name: Composer GitHub auth
+        run: composer config -g github-oauth.github.com ${{ github.token }}
+
+      - name: Create a Sylius Standard project
+        run: composer create-project --no-interaction --prefer-dist --no-scripts --no-progress --no-install sylius/sylius-standard sylius 2.3.0
+
+      - name: Configure Sylius and the Flex endpoint
+        working-directory: sylius
+        run: |
+          composer config extra.symfony.require '7.4.*'
+          composer config extra.symfony.allow-contrib true
+          composer config extra.symfony.docker false
+          composer config --json extra.symfony.endpoint '["https://api.github.com/repos/monsieurbiz/symfony-recipes/contents/index.json?ref=flex/master","flex://defaults"]'
+          composer config repositories.plugin '{"type":"path","url":"../plugin/","options":{"versions":{"monsieurbiz/sylius-shipping-slot-plugin":"2.0.x-dev"}}}'
+          composer require --no-interaction --no-install --no-scripts --no-progress 'sylius/sylius:2.3.*'
+
+      - name: Install Shipping Slot with its Flex recipe
+        working-directory: sylius
+        run: composer require --no-interaction --no-progress 'monsieurbiz/sylius-shipping-slot-plugin:2.0.x-dev'
+
+      - name: Verify that Flex applied recipe 2.0
+        working-directory: sylius
+        run: |
+          jq -e '."monsieurbiz/sylius-shipping-slot-plugin".recipe | .repo == "github.com/monsieurbiz/symfony-recipes" and .version == "2.0"' symfony.lock
+          test -f config/packages/monsieurbiz_sylius_shipping_slot_plugin.yaml
+          test -f config/routes/monsieurbiz_sylius_shipping_slot_plugin.yaml
